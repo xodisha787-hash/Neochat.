@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6366f1">
+<meta name="description" content="NeoChat AI - Smart, Fast, Helpful AI Assistant">
+<title>NeoChat AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg1:#0d0d0d;--bg2:#111;--bg3:#141414;--brd:#1e1e1e;--brd2:#2a2a2a;--tx1:#e5e5e5;--tx2:#888;--tx3:#444;--ub:#1e1e3a;--ubb:#2a2a5a;--utx:#d4d4ff;--ab:#161616;--ac:#6366f1;--ach:#5254c8;--acl:#a78bfa;--ic:#c4b5fd}
+[data-theme=light]{--bg1:#fff;--bg2:#f7f7f8;--bg3:#efefef;--brd:#e5e5e5;--brd2:#d4d4d4;--tx1:#111;--tx2:#555;--tx3:#aaa;--ub:#ede9fe;--ubb:#c4b5fd;--utx:#4c1d95;--ab:#f7f7f8;--ac:#6366f1;--ach:#5254c8;--acl:#6366f1;--ic:#6366f1}
+body{background:var(--bg1);font-family:'Sora',sans-serif;height:100vh;overflow:hidden}
+#app{display:flex;height:100vh;background:var(--bg1)}
+
+/* SIDEBAR */
+#sidebar{width:260px;background:var(--bg2);display:flex;flex-direction:column;border-right:1px solid var(--brd);flex-shrink:0;transition:transform 0.3s}
+#sb-head{padding:16px 14px 10px;display:flex;align-items:center;gap:9px}
+#logo{width:32px;height:32px;background:linear-gradient(135deg,#6366f1,#a78bfa);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#logo svg{width:16px;height:16px;fill:white}
+#brand{font-size:15px;font-weight:600;color:var(--tx1);flex:1}
+#theme-btn{background:none;border:1px solid var(--brd2);border-radius:6px;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx2);font-size:15px}
+#new-btn{margin:4px 10px 10px;padding:9px 14px;background:var(--bg3);border:1px solid var(--brd2);border-radius:9px;color:var(--acl);font-size:13px;font-family:'Sora',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background 0.2s}
+#new-btn:hover{background:var(--brd)}
+.sb-label{padding:5px 14px;font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px}
+#ws-row{padding:4px 10px 10px}
+.ws-toggle{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg3);border:1px solid var(--brd2);border-radius:9px;cursor:pointer}
+.ws-toggle span{font-size:12.5px;color:var(--tx2)}
+#ws-dot{width:8px;height:8px;border-radius:50%;background:#333;transition:background 0.3s;margin-left:auto}
+#ws-dot.on{background:#22c55e}
+#chat-list{flex:1;overflow-y:auto;padding:0 8px}
+#chat-list::-webkit-scrollbar{width:3px}
+#chat-list::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:2px}
+.ci{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:12.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;transition:background 0.15s}
+.ci:hover{background:var(--bg3);color:var(--tx1)}
+.ci.active{background:var(--bg3);color:var(--ic)}
+#sb-foot{padding:12px 10px;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:7px}
+#exp-btn{width:100%;padding:8px;background:none;border:1px solid var(--brd2);border-radius:8px;color:var(--tx2);font-size:12.5px;font-family:'Sora',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+#exp-btn:hover{background:var(--bg3)}
+#user-row{display:flex;align-items:center;gap:9px;padding:7px;border-radius:8px;cursor:pointer}
+#user-row:hover{background:var(--bg3)}
+#avatar{width:30px;height:30px;background:#6366f1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:white;font-weight:600;flex-shrink:0}
+#username{font-size:12.5px;color:var(--tx2)}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;background:var(--bg1);min-width:0}
+#topbar{padding:12px 20px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:9px}
+#menu-btn{display:none;background:none;border:none;color:var(--tx2);cursor:pointer;font-size:20px;margin-right:4px}
+#model-badge{background:var(--bg3);border:1px solid var(--brd2);border-radius:20px;padding:5px 13px;font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+#model-dot{width:6px;height:6px;background:#6366f1;border-radius:50%}
+.feat-pill{padding:4px 10px;border-radius:20px;font-size:11px;display:none;align-items:center;gap:4px}
+#ws-pill{background:#052e16;color:#4ade80;border:1px solid #166534}
+#voice-pill{background:#1e1b4b;color:#a5b4fc;border:1px solid #3730a3}
+#messages{flex:1;overflow-y:auto;padding:20px 0;scroll-behavior:smooth}
+#messages::-webkit-scrollbar{width:4px}
+#messages::-webkit-scrollbar-thumb{background:var(--brd);border-radius:2px}
+#welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:20px;text-align:center}
+#wl{width:56px;height:56px;background:linear-gradient(135deg,#6366f1,#a78bfa);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+#wl svg{width:28px;height:28px;fill:white}
+#welcome h1{font-size:22px;color:var(--tx1);font-weight:600}
+#welcome p{font-size:13px;color:var(--tx2);max-width:320px;line-height:1.7}
+#suggestions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;max-width:500px;margin-top:14px}
+.sug{padding:11px 14px;background:var(--bg3);border:1px solid var(--brd2);border-radius:10px;font-size:12.5px;color:var(--tx2);cursor:pointer;text-align:left;font-family:'Sora',sans-serif;line-height:1.5;transition:all 0.15s}
+.sug:hover{background:var(--brd);color:var(--ic)}
+.msg-row{padding:6px 20px;display:flex;gap:10px;max-width:100%}
+.msg-row.user{justify-content:flex-end}
+.ai-icon{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#6366f1,#a78bfa);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.ai-icon svg{width:14px;height:14px;fill:white}
+.bubble{max-width:74%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.65;color:var(--tx1)}
+.bubble.user{background:var(--ub);border:1px solid var(--ubb);border-radius:12px 12px 4px 12px;color:var(--utx)}
+.bubble.ai{background:var(--ab);border:1px solid var(--brd2);border-radius:12px 12px 12px 4px}
+.bubble.typing span{display:inline-block;width:6px;height:6px;background:var(--acl);border-radius:50%;margin:0 2px;animation:bl 1.2s infinite}
+.bubble.typing span:nth-child(2){animation-delay:.2s}
+.bubble.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.msg-actions{display:flex;gap:5px;margin-top:6px;opacity:0;transition:opacity 0.2s}
+.msg-row:hover .msg-actions{opacity:1}
+.act-btn{padding:4px 9px;background:none;border:1px solid var(--brd2);border-radius:6px;font-size:11px;color:var(--tx2);cursor:pointer;font-family:'Sora',sans-serif}
+.act-btn:hover{background:var(--bg3);color:var(--tx1)}
+.img-preview{max-width:220px;max-height:180px;border-radius:9px;margin-bottom:7px;display:block}
+.file-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg1);border:1px solid var(--brd2);border-radius:6px;padding:4px 9px;font-size:11.5px;color:var(--tx2);margin-bottom:6px}
+
+/* INPUT */
+#input-area{padding:14px 20px 18px;border-top:1px solid var(--brd)}
+#preview-bar{display:none;padding:8px 12px;background:var(--bg3);border:1px solid var(--brd2);border-radius:9px;margin-bottom:10px;align-items:center;gap:9px;font-size:12.5px;color:var(--tx2)}
+#preview-img{max-height:52px;border-radius:6px;display:none}
+#preview-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#preview-del{background:none;border:none;color:var(--tx2);cursor:pointer;font-size:18px;line-height:1}
+#input-box{display:flex;align-items:flex-end;background:var(--bg3);border:1px solid var(--brd2);border-radius:12px;padding:9px 11px;gap:8px;transition:border-color 0.2s}
+#input-box:focus-within{border-color:#4a4a9a}
+.ib-btn{width:32px;height:32px;background:none;border:1px solid var(--brd2);border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx2);flex-shrink:0;align-self:flex-end;transition:all 0.15s}
+.ib-btn:hover{background:var(--bg1);color:var(--tx1)}
+.ib-btn.active{background:#1e1b4b;border-color:#3730a3;color:#a5b4fc}
+.ib-btn svg{width:15px;height:15px}
+#textarea{flex:1;background:transparent;border:none;outline:none;resize:none;font-size:14px;color:var(--tx1);font-family:'Sora',sans-serif;line-height:1.5;max-height:120px;overflow-y:auto}
+#textarea::placeholder{color:var(--tx3)}
+#send-btn{width:36px;height:36px;background:var(--ac);border:none;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;align-self:flex-end}
+#send-btn:hover{background:var(--ach)}
+#send-btn:disabled{background:var(--brd2);cursor:not-allowed}
+#send-btn svg{width:15px;height:15px;fill:white}
+#ft{text-align:center;font-size:11px;color:var(--tx3);margin-top:9px}
+.bubble pre{background:var(--bg1);border:1px solid var(--brd2);border-radius:8px;padding:10px;overflow-x:auto;margin:7px 0;font-size:12px}
+.bubble code{font-family:monospace;font-size:12.5px;background:var(--bg1);padding:1px 5px;border-radius:4px;color:var(--acl)}
+.bubble strong{color:var(--tx1);font-weight:600}
+
+/* MOBILE */
+@media(max-width:768px){
+  #sidebar{position:fixed;left:0;top:0;height:100%;z-index:100;transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #menu-btn{display:flex}
+  #overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99}
+  #overlay.show{display:block}
+  .bubble{max-width:88%}
+  #suggestions{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="overlay" onclick="closeSidebar()"></div>
+<div id="app">
+<div id="sidebar">
+  <div id="sb-head">
+    <div id="logo"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+    <span id="brand">NeoChat</span>
+    <button id="theme-btn" onclick="toggleTheme()">☀</button>
+  </div>
+  <button id="new-btn" onclick="newChat()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Chat
+  </button>
+  <div id="ws-row">
+    <div class="ws-toggle" onclick="toggleWS()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span>Web Search</span>
+      <div id="ws-dot"></div>
+    </div>
+  </div>
+  <div class="sb-label">Recent Chats</div>
+  <div id="chat-list"></div>
+  <div id="sb-foot">
+    <button id="exp-btn" onclick="exportChat()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export Chat
+    </button>
+    <div id="user-row"><div id="avatar">U</div><span id="username">My Account</span></div>
+  </div>
+</div>
+
+<div id="main">
+  <div id="topbar">
+    <button id="menu-btn" onclick="openSidebar()">☰</button>
+    <div id="model-badge"><div id="model-dot"></div>NeoChat AI</div>
+    <div class="feat-pill" id="ws-pill">🌐 Web Search ON</div>
+    <div class="feat-pill" id="voice-pill">🎤 Listening...</div>
+  </div>
+  <div id="messages">
+    <div id="welcome">
+      <div id="wl"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+      <h1>NeoChat AI</h1>
+      <p>Text, image, voice — sab support karta hai. Kuch bhi poochho!</p>
+      <div id="suggestions">
+        <button class="sug" onclick="qs(this.innerText)">🖼 Is image mein kya hai?</button>
+        <button class="sug" onclick="qs(this.innerText)">🌐 Aaj ki latest news batao</button>
+        <button class="sug" onclick="qs(this.innerText)">📝 Meri email likhne mein help karo</button>
+        <button class="sug" onclick="qs(this.innerText)">💡 Ek business idea do</button>
+      </div>
+    </div>
+  </div>
+  <div id="input-area">
+    <div id="preview-bar">
+      <img id="preview-img" src="" alt="">
+      <span id="preview-name"></span>
+      <button id="preview-del" onclick="clearAttachment()">×</button>
+    </div>
+    <div id="input-box">
+      <input type="file" id="file-input" accept="image/*,.pdf,.txt,.csv,.js,.py,.html,.css,.json" style="display:none" onchange="handleFile(this)">
+      <button class="ib-btn" onclick="document.getElementById('file-input').click()" title="File/Image upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
+      <button class="ib-btn" id="mic-btn" onclick="toggleVoice()" title="Voice input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <textarea id="textarea" placeholder="NeoChat se baat karo..." rows="1" onkeydown="hk(event)" oninput="ar(this)"></textarea>
+      <button class="ib-btn" id="tts-btn" onclick="toggleTTS()" title="Voice output">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+      </button>
+      <button id="send-btn" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div id="ft">NeoChat AI — Powered by Advanced AI Technology</div>
+  </div>
+</div>
+</div>
+
+<script>
+const APIURL='https://api.anthropic.com/v1/messages';
+const SYSPR='You are NeoChat AI, a helpful and friendly AI assistant. Respond in the same language the user writes in (Hindi or English). Be clear, helpful and concise.';
+let chats={},curId=null,hist=[],loading=false,attachment=null,wsOn=false,ttsOn=false,recog=null,isRecording=false,isDark=true;
+
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+function qs(t){document.getElementById('textarea').value=t;send()}
+function scrollB(){const m=document.getElementById('messages');m.scrollTop=m.scrollHeight}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
+
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.setAttribute('data-theme',isDark?'':'light');
+  document.getElementById('theme-btn').textContent=isDark?'☀':'🌙';
+}
+function toggleWS(){
+  wsOn=!wsOn;
+  document.getElementById('ws-dot').className=wsOn?'on':'';
+  document.getElementById('ws-pill').style.display=wsOn?'flex':'none';
+}
+function toggleTTS(){
+  ttsOn=!ttsOn;
+  document.getElementById('tts-btn').className='ib-btn'+(ttsOn?' active':'');
+}
+function toggleVoice(){
+  if(isRecording){stopRecording();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){addBubble('ai','Sorry, voice input ke liye Chrome browser use karein!');return;}
+  recog=new SR();recog.lang='hi-IN';recog.continuous=false;recog.interimResults=false;
+  recog.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('textarea').value=t;ar(document.getElementById('textarea'));stopRecording();send();};
+  recog.onerror=()=>stopRecording();recog.onend=()=>stopRecording();
+  recog.start();isRecording=true;
+  document.getElementById('mic-btn').className='ib-btn active';
+  document.getElementById('voice-pill').style.display='flex';
+}
+function stopRecording(){if(recog)recog.stop();isRecording=false;document.getElementById('mic-btn').className='ib-btn';document.getElementById('voice-pill').style.display='none';}
+function speak(text){
+  if(!ttsOn)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g,'').slice(0,500));
+  u.lang='hi-IN';u.rate=0.95;window.speechSynthesis.speak(u);
+}
+function handleFile(input){
+  const f=input.files[0];if(!f)return;
+  document.getElementById('preview-name').textContent=f.name;
+  if(f.type.startsWith('image/')){
+    const r=new FileReader();
+    r.onload=e=>{
+      attachment={type:'image',name:f.name,mime:f.type,data:e.target.result.split(',')[1],url:e.target.result};
+      const pi=document.getElementById('preview-img');pi.src=e.target.result;pi.style.display='block';
+    };r.readAsDataURL(f);
+  } else {
+    const r=new FileReader();
+    r.onload=e=>{attachment={type:'file',name:f.name,content:e.target.result};document.getElementById('preview-img').style.display='none';};
+    r.readAsText(f);
+  }
+  document.getElementById('preview-bar').style.display='flex';input.value='';
+}
+function clearAttachment(){attachment=null;document.getElementById('preview-bar').style.display='none';document.getElementById('preview-img').src='';document.getElementById('preview-img').style.display='none';}
+
+function newChat(){
+  curId='c'+Date.now();hist=[];chats[curId]={title:'New Chat',msgs:[]};
+  renderSidebar();showWelcome();closeSidebar();
+  document.getElementById('textarea').focus();
+}
+function showWelcome(){
+  document.getElementById('messages').innerHTML=`<div id="welcome">
+    <div id="wl"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div>
+    <h1>NeoChat AI</h1><p>Text, image, voice — sab support karta hai. Kuch bhi poochho!</p>
+    <div id="suggestions">
+      <button class="sug" onclick="qs(this.innerText)">🖼 Is image mein kya hai?</button>
+      <button class="sug" onclick="qs(this.innerText)">🌐 Aaj ki latest news batao</button>
+      <button class="sug" onclick="qs(this.innerText)">📝 Meri email likhne mein help karo</button>
+      <button class="sug" onclick="qs(this.innerText)">💡 Ek business idea do</button>
+    </div></div>`;
+}
+function renderSidebar(){
+  const l=document.getElementById('chat-list');l.innerHTML='';
+  Object.entries(chats).reverse().forEach(([id,c])=>{
+    const d=document.createElement('div');d.className='ci'+(id===curId?' active':'');
+    d.textContent=c.title;d.onclick=()=>loadChat(id);l.appendChild(d);
+  });
+}
+function loadChat(id){
+  curId=id;hist=chats[id].msgs.map(m=>({role:m.role,content:m.content}));
+  document.getElementById('messages').innerHTML='';
+  chats[id].msgs.forEach(m=>addBubble(m.role,m.content,m.imgUrl,m.fileName,false));
+  renderSidebar();scrollB();closeSidebar();
+}
+
+async function send(){
+  if(loading)return;
+  const ta=document.getElementById('textarea');
+  const txt=ta.value.trim();
+  if(!txt&&!attachment)return;
+  ta.value='';ta.style.height='auto';
+  if(!curId){curId='c'+Date.now();hist=[];chats[curId]={title:(txt||attachment?.name||'Chat').slice(0,28),msgs:[]};} 
+  else if(chats[curId].msgs.length===0){chats[curId].title=(txt||attachment?.name||'Chat').slice(0,28);}
+  const w=document.getElementById('welcome');if(w)w.remove();
+  let apiMsg;const att=attachment;
+  if(att&&att.type==='image'){
+    addBubble('user',txt||'Image ke baare mein batao',att.url,null,true);
+    apiMsg={role:'user',content:[{type:'image',source:{type:'base64',media_type:att.mime,data:att.data}},{type:'text',text:txt||'Is image mein kya hai? Detail mein batao.'}]};
+  } else if(att&&att.type==='file'){
+    const ftext='File: '+att.name+'\n\n'+att.content.slice(0,3000);
+    addBubble('user',txt?txt+'\n[File: '+att.name+']':'[File: '+att.name+']',null,att.name,true);
+    apiMsg={role:'user',content:txt?txt+'\n\n'+ftext:ftext};
+  } else {
+    addBubble('user',txt,null,null,true);
+    apiMsg={role:'user',content:txt};
+  }
+  clearAttachment();
+  chats[curId].msgs.push({role:'user',content:apiMsg.content,imgUrl:att?.url,fileName:att?.name});
+  hist.push({role:'user',content:apiMsg.content});
+  renderSidebar();
+  loading=true;document.getElementById('send-btn').disabled=true;
+  const tid='t'+Date.now();
+  const tr=document.createElement('div');tr.className='msg-row assistant';tr.id=tid;
+  tr.innerHTML=`<div class="ai-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div><div class="bubble ai typing"><span></span><span></span><span></span></div>`;
+  document.getElementById('messages').appendChild(tr);scrollB();
+  try{
+    const reply=await callAPI(hist,wsOn);
+    document.getElementById(tid).remove();
+    addBubble('ai',reply,null,null,true);
+    chats[curId].msgs.push({role:'assistant',content:reply});
+    hist.push({role:'assistant',content:reply});
+    speak(reply);
+  }catch(e){document.getElementById(tid).remove();addBubble('ai','Error: '+e.message);}
+  loading=false;document.getElementById('send-btn').disabled=false;scrollB();
+}
+
+async function callAPI(messages,useWS){
+  const body={model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSPR,messages};
+  if(useWS)body.tools=[{type:'web_search_20250305',name:'web_search'}];
+  const r=await fetch(APIURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message||'API Error');
+  if(d.stop_reason==='tool_use'){
+    const msgs2=[...messages,{role:'assistant',content:d.content}];
+    const tr=d.content.filter(b=>b.type==='tool_use').map(b=>({type:'tool_result',tool_use_id:b.id,content:'Done'}));
+    msgs2.push({role:'user',content:tr});
+    return callAPI(msgs2,false);
+  }
+  return d.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+
+function fmt(t){
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```[\w]*\n?([\s\S]*?)```/g,'<pre><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+}
+
+function addBubble(role,text,imgUrl,fileName,withActions){
+  const mc=document.getElementById('messages');
+  const row=document.createElement('div');row.className='msg-row '+(role==='user'?'user':'assistant');
+  let inner='';
+  if(role==='ai'||role==='assistant'){
+    let c='';
+    if(fileName)c+=`<div class="file-chip">📄 ${fileName}</div>`;
+    c+=fmt(text);
+    inner=`<div class="ai-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div><div><div class="bubble ai">${c}</div>${withActions?`<div class="msg-actions"><button class="act-btn" onclick="regen()">↺ Regenerate</button><button class="act-btn" onclick="navigator.clipboard.writeText(this.dataset.t);this.textContent='✓ Copied';setTimeout(()=>this.textContent='⎘ Copy',1500)" data-t="${(text||'').replace(/"/g,'&quot;')}">⎘ Copy</button></div>`:''}`;
+  } else {
+    let c='';
+    if(imgUrl)c+=`<img class="img-preview" src="${imgUrl}" alt="uploaded">`;
+    if(fileName&&!imgUrl)c+=`<div class="file-chip">📄 ${fileName}</div>`;
+    if(text)c+=`<div>${fmt(text)}</div>`;
+    inner=`<div><div class="bubble user">${c}</div></div>`;
+  }
+  row.innerHTML=inner;mc.appendChild(row);
+}
+
+async function regen(){
+  if(loading)return;
+  const lastUser=hist.filter(m=>m.role==='user').slice(-1)[0];
+  if(!lastUser)return;
+  if(hist[hist.length-1]?.role==='assistant'){hist.pop();chats[curId].msgs.pop();}
+  const lastAI=document.getElementById('messages').querySelector('.msg-row.assistant:last-child');
+  if(lastAI)lastAI.remove();
+  loading=true;document.getElementById('send-btn').disabled=true;
+  const tid='t'+Date.now();
+  const tr=document.createElement('div');tr.className='msg-row assistant';tr.id=tid;
+  tr.innerHTML=`<div class="ai-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></div><div class="bubble ai typing"><span></span><span></span><span></span></div>`;
+  document.getElementById('messages').appendChild(tr);scrollB();
+  try{
+    const reply=await callAPI(hist,wsOn);
+    document.getElementById(tid).remove();
+    addBubble('ai',reply,null,null,true);
+    chats[curId].msgs.push({role:'assistant',content:reply});
+    hist.push({role:'assistant',content:reply});
+    speak(reply);
+  }catch(e){document.getElementById(tid).remove();addBubble('ai','Error: '+e.message);}
+  loading=false;document.getElementById('send-btn').disabled=false;scrollB();
+}
+
+function exportChat(){
+  if(!curId||!chats[curId]?.msgs?.length){alert('Koi chat nahi hai!');return;}
+  const txt=chats[curId].msgs.map(m=>(m.role==='user'?'You':'NeoChat')+':\n'+(typeof m.content==='string'?m.content:'[Media]')+'\n').join('\n---\n\n');
+  const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);a.download='neochat-'+Date.now()+'.txt';a.click();
+}
+
+newChat();
+</script>
+</body>
+</html>
